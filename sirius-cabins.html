@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Sirius Cabins">
+<title>Sirius Cabin Prospects</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,300;0,400;1,300&family=Barlow+Condensed:wght@400;600&family=Barlow:wght@300;400&family=Cinzel:wght@400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --primary: #152478;
+  --secondary: #0C1A55;
+  --gold: #C9A84C;
+  --starlight: #F0E0B8;
+  --white: #F5F5F0;
+  --midnight: #0A1628;
+  --gold-dim: rgba(201,168,76,0.27);
+  --gold-faint: rgba(201,168,76,0.13);
+  --muted: #7A8AC0;
+  --panel: #0e1735;
+  --input-bg: #0d1530;
+  --border: #1e2d60;
+  --green: #5aaa5a;
+  --red: #cc4444;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; margin: 0; padding: 0; }
+html, body { height: 100%; background: var(--midnight); color: var(--white); font-family: 'Barlow', sans-serif; }
+body { max-width: 520px; margin: 0 auto; }
+
+/* HEADER */
+.header {
+  background: linear-gradient(160deg, var(--primary) 0%, var(--secondary) 60%, var(--midnight) 100%);
+  padding: 16px 18px 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--gold-dim);
+  position: sticky; top: 0; z-index: 50;
+}
+.h-left { display: flex; align-items: center; gap: 11px; }
+.brand-word { font-family: 'Lora', serif; font-size: 20px; font-weight: 300; letter-spacing: 6px; color: var(--starlight); line-height: 1; }
+.brand-sub { font-family: 'Barlow Condensed', sans-serif; font-size: 9px; letter-spacing: 3px; color: var(--gold); text-transform: uppercase; margin-top: 2px; }
+.h-right { display: flex; align-items: center; gap: 14px; }
+.stat-num { font-family: 'Cinzel', serif; font-size: 21px; color: var(--gold); line-height: 1.1; text-align: center; }
+.stat-lbl { font-family: 'Barlow Condensed', sans-serif; font-size: 9px; letter-spacing: 1.5px; color: var(--muted); text-transform: uppercase; text-align: center; }
+.save-dot { font-size: 18px; line-height: 1; }
+
+/* TOAST */
+.toast {
+  position: fixed; top: 72px; left: 50%; transform: translateX(-50%);
+  background: #0d2210; border: 1px solid #2a6a2a; color: #7ae07a;
+  border-radius: 6px; padding: 8px 22px; font-family: 'Barlow Condensed', sans-serif;
+  font-size: 13px; letter-spacing: 1px; z-index: 300; white-space: nowrap;
+  opacity: 0; pointer-events: none; transition: opacity 0.2s;
+}
+.toast.err { background: #2a0d0d; border-color: #6a2a2a; color: #ea7a7a; }
+.toast.show { opacity: 1; }
+
+/* BODY */
+.body { padding: 0 16px 60px; }
+.toolbar { display: flex; gap: 8px; padding: 14px 0 10px; align-items: center; }
+.search-inp {
+  flex: 1; background: var(--input-bg); border: 1px solid var(--border);
+  border-radius: 7px; color: var(--white); padding: 10px 14px;
+  font-size: 14px; font-family: 'Barlow', sans-serif; outline: none;
+}
+.search-inp::placeholder { color: #2a3860; }
+.gold-btn {
+  background: var(--primary); border: 1px solid var(--gold); color: var(--gold);
+  border-radius: 7px; cursor: pointer; font-family: 'Barlow Condensed', sans-serif;
+  letter-spacing: 2px; font-size: 13px; padding: 10px 16px; white-space: nowrap;
+}
+
+/* EMPTY */
+.empty { text-align: center; padding-top: 72px; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.empty-head { font-family: 'Lora', serif; font-size: 18px; font-weight: 300; color: var(--muted); }
+.empty-sub { font-size: 13px; color: #3a4a70; max-width: 260px; line-height: 1.6; }
+
+/* CARDS */
+.list { display: flex; flex-direction: column; gap: 10px; padding-top: 4px; }
+.card {
+  background: var(--panel); border: 1px solid var(--border);
+  border-radius: 10px; padding: 14px 16px; cursor: pointer; transition: border-color 0.18s;
+}
+.card:hover { border-color: var(--gold-dim); }
+.card-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 6px; }
+.card-name { font-family: 'Lora', serif; font-weight: 400; font-size: 16px; color: var(--starlight); }
+.card-name2 { color: var(--muted); font-weight: 300; font-size: 14px; }
+.badge { font-family: 'Barlow Condensed', sans-serif; font-size: 10px; letter-spacing: 1.5px; color: var(--gold); border: 1px solid var(--gold-dim); border-radius: 10px; padding: 2px 9px; flex-shrink: 0; }
+.card-cabin { font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+.pills { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 5px; }
+.pill { font-family: 'Barlow Condensed', sans-serif; font-size: 10px; letter-spacing: 1px; background: var(--secondary); border: 1px solid var(--border); border-radius: 10px; padding: 2px 9px; color: var(--muted); }
+.tag-pill { font-family: 'Barlow Condensed', sans-serif; font-size: 10px; background: #0f1c08; border: 1px solid #2a4a18; border-radius: 10px; padding: 2px 8px; color: #6a9a40; }
+
+/* FORM */
+.form-nav { display: flex; align-items: center; padding: 14px 0 10px; gap: 10px; }
+.back-btn { background: none; border: none; color: var(--gold); cursor: pointer; font-family: 'Barlow Condensed', sans-serif; font-size: 14px; letter-spacing: 1px; padding: 0; }
+.form-title { flex: 1; font-family: 'Barlow Condensed', sans-serif; font-size: 14px; letter-spacing: 3px; color: var(--starlight); }
+.del-btn { background: none; border: 1px solid #5a1515; color: #b05050; border-radius: 6px; padding: 5px 14px; cursor: pointer; font-family: 'Barlow Condensed', sans-serif; font-size: 11px; letter-spacing: 1px; }
+.form-body { display: flex; flex-direction: column; gap: 10px; }
+.sec { font-family: 'Barlow Condensed', sans-serif; font-size: 10px; letter-spacing: 2.5px; color: var(--gold); text-transform: uppercase; margin-top: 10px; margin-bottom: 1px; border-bottom: 1px solid var(--gold-faint); padding-bottom: 5px; }
+.sec-note { color: #3a4a70; text-transform: none; letter-spacing: 0; font-size: 10px; font-family: 'Barlow', sans-serif; }
+.field { display: flex; flex-direction: column; gap: 4px; flex: 1; }
+.field label { font-family: 'Barlow Condensed', sans-serif; font-size: 10px; letter-spacing: 1.5px; color: var(--muted); text-transform: uppercase; }
+.row2 { display: flex; gap: 8px; }
+.inp {
+  background: var(--input-bg); border: 1px solid var(--border); border-radius: 7px;
+  color: var(--white); padding: 10px 12px; font-size: 14px; font-family: 'Barlow', sans-serif;
+  outline: none; width: 100%; -webkit-appearance: none;
+}
+.inp::placeholder { color: #2a3860; }
+.inp:focus { border-color: var(--gold-dim); }
+select.inp option { background: #0d1530; }
+textarea.inp { resize: vertical; min-height: 72px; }
+
+/* SERVICES */
+.svc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.svc-btn {
+  font-family: 'Barlow Condensed', sans-serif; letter-spacing: 1px; font-size: 13px;
+  border: 1px solid var(--border); border-radius: 7px; padding: 11px 10px;
+  cursor: pointer; color: var(--muted); text-align: center; background: var(--input-bg);
+  transition: all 0.15s;
+}
+.svc-btn.on { border-color: var(--gold); color: var(--gold); background: var(--secondary); }
+
+/* TAGS */
+.tag-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.tag-chip { display: flex; align-items: center; gap: 5px; font-family: 'Barlow Condensed', sans-serif; font-size: 12px; background: #1a2a10; border: 1px solid #3a6a20; border-radius: 12px; padding: 4px 10px; color: #8aba60; }
+.tag-chip .tx { cursor: pointer; font-size: 15px; line-height: 1; color: #6a9a40; margin-left: 2px; }
+.tag-row { display: flex; gap: 8px; }
+.tag-sugg { font-family: 'Barlow Condensed', sans-serif; font-size: 11px; background: #0f1c08; border: 1px solid #2a4a18; border-radius: 10px; padding: 3px 9px; color: #6a9a40; cursor: pointer; }
+.existing-tags { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.existing-lbl { font-family: 'Barlow Condensed', sans-serif; font-size: 10px; letter-spacing: 1px; color: #3a4a70; text-transform: uppercase; }
+
+/* CHECKBOX */
+.check-row { display: flex; align-items: center; gap: 12px; cursor: pointer; padding: 6px 0; }
+.chk { width: 22px; height: 22px; border: 1px solid var(--border); border-radius: 5px; display: flex; align-items: center; justify-content: center; font-size: 13px; color: var(--gold); background: var(--input-bg); flex-shrink: 0; }
+.chk.on { border-color: var(--gold); background: var(--secondary); }
+.chk-label { font-size: 14px; color: var(--starlight); }
+
+/* SAVE BTN */
+.save-btn {
+  margin-top: 6px; background: linear-gradient(135deg, var(--primary), #1a2e90);
+  border: 1px solid var(--gold); border-radius: 8px; color: var(--gold);
+  padding: 14px; font-family: 'Barlow Condensed', sans-serif; font-size: 14px;
+  letter-spacing: 3px; cursor: pointer; width: 100%;
+}
+.save-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+/* MODAL */
+.overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.6); display: flex; align-items: center; justify-content: center; z-index: 200; }
+.modal { background: var(--secondary); border: 1px solid var(--gold-dim); border-radius: 12px; padding: 24px 20px; width: 300px; max-width: 90vw; }
+.modal-title { font-family: 'Lora', serif; font-weight: 400; font-size: 17px; margin-bottom: 10px; color: var(--starlight); }
+.modal-body { font-size: 14px; color: var(--muted); margin-bottom: 20px; line-height: 1.5; }
+.modal-btns { display: flex; gap: 10px; }
+.cancel-btn { flex: 1; background: none; border: 1px solid var(--border); border-radius: 7px; color: var(--muted); padding: 10px; cursor: pointer; font-family: 'Barlow Condensed', sans-serif; letter-spacing: 1px; font-size: 13px; }
+.confirm-del-btn { flex: 1; background: #2a0808; border: 1px solid #5a1515; border-radius: 7px; color: #b05050; padding: 10px; cursor: pointer; font-family: 'Barlow Condensed', sans-serif; letter-spacing: 1px; font-size: 13px; }
+
+/* LOADING */
+.loading { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; gap: 20px; }
+.loading-txt { font-family: 'Barlow Condensed', sans-serif; letter-spacing: 3px; color: var(--muted); font-size: 13px; }
+.hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<!-- LOADING -->
+<div id="screen-loading" class="loading">
+  <svg id="star-load" width="52" height="52" viewBox="0 0 52 52"></svg>
+  <div class="loading-txt">LOADING…</div>
+</div>
+
+<!-- MAIN APP -->
+<div id="app" class="hidden">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="h-left">
+      <svg id="star-header" width="36" height="36" viewBox="0 0 36 36"></svg>
+      <div>
+        <div class="brand-word">SIRIUS</div>
+        <div class="brand-sub">CABIN PROSPECT TRACKER</div>
+      </div>
+    </div>
+    <div class="h-right">
+      <div><div class="stat-num" id="stat-total">0</div><div class="stat-lbl">Prospects</div></div>
+      <div><div class="stat-num" id="stat-mailed">0</div><div class="stat-lbl">Mailed</div></div>
+      <div class="save-dot" id="save-dot" title="Saved">●</div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- LIST VIEW -->
+  <div id="view-list" class="body">
+    <div class="toolbar">
+      <input class="search-inp" id="search-inp" placeholder="Search name, location, or tag…" oninput="renderList()">
+      <button class="gold-btn" onclick="openAdd()">+ ADD</button>
+      <button class="gold-btn" id="csv-btn" style="padding:10px 12px;font-size:12px;letter-spacing:1px;display:none" onclick="exportCSV()">↓ CSV</button>
+    </div>
+    <div id="list-container"></div>
+  </div>
+
+  <!-- FORM VIEW -->
+  <div id="view-form" class="body hidden">
+    <div class="form-nav">
+      <button class="back-btn" onclick="closeForm()">← Back</button>
+      <span class="form-title" id="form-title">NEW PROSPECT</span>
+      <button class="del-btn hidden" id="del-btn" onclick="confirmDelete()">Delete</button>
+    </div>
+    <div class="form-body">
+      <div class="sec">Owner Info</div>
+      <div class="field"><label>Full Name *</label><input class="inp" id="f-name" placeholder="John Smith"></div>
+      <div class="field"><label>Second Owner (optional)</label><input class="inp" id="f-name2" placeholder="Jane Smith"></div>
+      <div class="row2">
+        <div class="field"><label>Phone</label><input class="inp" id="f-phone" placeholder="(801) 555-0000" type="tel"></div>
+        <div class="field"><label>Email</label><input class="inp" id="f-email" placeholder="email@example.com" type="email"></div>
+      </div>
+
+      <div class="sec">Cabin Address</div>
+      <div class="field"><label>Street</label><input class="inp" id="f-cabin-addr" placeholder="123 Pine Ridge Rd"></div>
+      <div class="row2">
+        <div class="field"><label>City</label><input class="inp" id="f-cabin-city" placeholder="Park City"></div>
+        <div class="field" style="flex:0 0 86px"><label>State</label><select class="inp" id="f-cabin-state"></select></div>
+        <div class="field" style="flex:0 0 90px"><label>ZIP</label><input class="inp" id="f-cabin-zip" placeholder="84060" type="number"></div>
+      </div>
+
+      <div class="sec">Home Address <span class="sec-note">(for mailers)</span></div>
+      <div class="field"><label>Street</label><input class="inp" id="f-home-addr" placeholder="456 Oak St"></div>
+      <div class="row2">
+        <div class="field"><label>City</label><input class="inp" id="f-home-city" placeholder="Orem"></div>
+        <div class="field" style="flex:0 0 86px"><label>State</label><select class="inp" id="f-home-state"></select></div>
+        <div class="field" style="flex:0 0 90px"><label>ZIP</label><input class="inp" id="f-home-zip" placeholder="84097" type="number"></div>
+      </div>
+
+      <div class="sec">Services to Pitch</div>
+      <div class="svc-grid" id="svc-grid"></div>
+
+      <div class="sec">Location Tags</div>
+      <div class="tag-chips" id="tag-chips"></div>
+      <div class="tag-row">
+        <input class="inp" id="tag-input" placeholder="e.g. Weber Canyon Cabins" style="flex:1" onkeydown="if(event.key==='Enter'){event.preventDefault();addTag()}">
+        <button class="gold-btn" style="padding:10px 14px;font-size:12px;border-radius:7px" onclick="addTag()">Add</button>
+      </div>
+      <div class="existing-tags" id="existing-tags"></div>
+
+      <div class="check-row" onclick="toggleMailed()">
+        <div class="chk" id="mail-chk"></div>
+        <span class="chk-label">Mailer sent to home address</span>
+      </div>
+
+      <div class="sec">Notes</div>
+      <textarea class="inp" id="f-notes" rows="3" placeholder="Gate code, best time to contact, how you found them…"></textarea>
+
+      <button class="save-btn" id="save-btn" onclick="saveProspect()">SAVE PROSPECT</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- DELETE MODAL -->
+<div class="overlay hidden" id="del-modal">
+  <div class="modal">
+    <div class="modal-title">Delete Prospect?</div>
+    <div class="modal-body">This will permanently remove <strong id="del-name" style="color:var(--starlight)"></strong>.</div>
+    <div class="modal-btns">
+      <button class="cancel-btn" onclick="closeDeleteModal()">Cancel</button>
+      <button class="confirm-del-btn" onclick="doDelete()">Delete</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── Supabase ──────────────────────────────────────────────────────────────────
+const SB_URL = "https://zbyzbiyozxvwamqrnjpb.supabase.co";
+const SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpieXpiaXlvenh2d2FtcXJuanBiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA4ODU5NjAsImV4cCI6MjA5NjQ2MTk2MH0.LWF6w2VJWBWOYDCXGgf1hf9cKCjSgMsxnfWgHXDAYNs";
+const H = { "Content-Type":"application/json", "apikey":SB_KEY, "Authorization":"Bearer "+SB_KEY };
+let rowId = null;
+
+async function dbLoad() {
+  const res = await fetch(SB_URL+"/rest/v1/prospects?select=id,data&limit=1&order=id.asc", { headers:H });
+  const rows = await res.json();
+  if (rows && rows[0]) { rowId = rows[0].id; return Array.isArray(rows[0].data) ? rows[0].data : []; }
+  return [];
+}
+async function dbSave(data) {
+  let res;
+  if (rowId !== null) {
+    res = await fetch(SB_URL+"/rest/v1/prospects?id=eq."+rowId, {
+      method:"PATCH", headers:{...H,"Prefer":"return=minimal"},
+      body:JSON.stringify({data, updated_at: new Date().toISOString()})
+    });
+  } else {
+    res = await fetch(SB_URL+"/rest/v1/prospects", {
+      method:"POST", headers:{...H,"Prefer":"return=representation"},
+      body:JSON.stringify({data})
+    });
+    const rows = await res.json();
+    if (rows && rows[0]) rowId = rows[0].id;
+  }
+  return res.ok;
+}
+
+// ── State ─────────────────────────────────────────────────────────────────────
+let prospects = [];
+let editIdx = null;
+let formTags = [];
+let formMailed = false;
+let formServices = [];
+let saveTimer = null;
+
+const SERVICES = ["Window Cleaning","Pressure Washing","Gutter Cleaning","Solar Panel Cleaning"];
+const STATES = ["AL","AK","AZ","AR","CA","CO","CT","DE","DC","FL","GA","HI","ID","IL","IN","IA","KS","KY","LA","ME","MD","MA","MI","MN","MS","MO","MT","NE","NV","NH","NJ","NM","NY","NC","ND","OH","OK","OR","PA","RI","SC","SD","TN","TX","UT","VT","VA","WA","WV","WI","WY"];
+
+// ── Init ──────────────────────────────────────────────────────────────────────
+window.addEventListener("DOMContentLoaded", async () => {
+  drawStar("star-load", 52);
+  drawStar("star-header", 36);
+  populateStates();
+  buildSvcGrid();
+  try {
+    prospects = await dbLoad();
+    flash("Connected ✓", false);
+  } catch(e) {
+    flash("⚠ Could not connect to database", true);
+    prospects = [];
+  }
+  document.getElementById("screen-loading").classList.add("hidden");
+  document.getElementById("app").classList.remove("hidden");
+  renderList();
+  updateStats();
+});
+
+function populateStates() {
+  const opts = STATES.map(s => `<option value="${s}"${s==="UT"?" selected":""}>${s}</option>`).join("");
+  document.getElementById("f-cabin-state").innerHTML = opts;
+  document.getElementById("f-home-state").innerHTML = opts;
+}
+
+function buildSvcGrid() {
+  document.getElementById("svc-grid").innerHTML = SERVICES.map(s =>
+    `<div class="svc-btn" data-svc="${s}" onclick="toggleSvc(this)">${s}</div>`
+  ).join("");
+}
+
+// ── Star SVG ──────────────────────────────────────────────────────────────────
+function drawStar(id, size) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const c = size/2, rL=size*0.48, rS=size*0.26, rW=size*0.08;
+  let pts = [];
+  for (let i=0;i<8;i++) {
+    const a=(i*Math.PI/4)-Math.PI/2, r=i%2===0?rL:rS;
+    pts.push(`${(c+rW*Math.cos(a-Math.PI/8)).toFixed(2)},${(c+rW*Math.sin(a-Math.PI/8)).toFixed(2)}`);
+    pts.push(`${(c+r*Math.cos(a)).toFixed(2)},${(c+r*Math.sin(a)).toFixed(2)}`);
+    pts.push(`${(c+rW*Math.cos(a+Math.PI/8)).toFixed(2)},${(c+rW*Math.sin(a+Math.PI/8)).toFixed(2)}`);
+  }
+  el.innerHTML = `<defs><radialGradient id="sg${size}" cx="42%" cy="38%" r="62%">
+    <stop offset="0%" stop-color="#F5E098"/><stop offset="45%" stop-color="#C9A84C"/><stop offset="100%" stop-color="#7C5A14"/>
+  </radialGradient></defs>
+  <polygon points="${pts.join(" ")}" fill="url(#sg${size})"/>
+  <circle cx="${c}" cy="${c}" r="${size*0.08}" fill="#0A1628"/>`;
+}
+
+// ── Toast ─────────────────────────────────────────────────────────────────────
+let toastTimer;
+function flash(msg, isErr=false) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.className = "toast show" + (isErr?" err":"");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=> t.className="toast", 2500);
+}
+
+// ── Save indicator ────────────────────────────────────────────────────────────
+function setSaveStatus(status) {
+  const d = document.getElementById("save-dot");
+  if (status==="saving") { d.style.color="#7A8AC0"; d.title="Saving…"; }
+  else if (status==="saved") { d.style.color="#5aaa5a"; d.title="Saved"; }
+  else { d.style.color="#cc4444"; d.title="Save failed"; }
+}
+
+// ── Persist ───────────────────────────────────────────────────────────────────
+function persist() {
+  setSaveStatus("saving");
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(async () => {
+    try {
+      const ok = await dbSave(prospects);
+      setSaveStatus(ok ? "saved" : "error");
+      if (!ok) flash("⚠ Save failed", true);
+    } catch(e) {
+      setSaveStatus("error");
+      flash("⚠ " + e.message, true);
+    }
+  }, 800);
+  updateStats();
+  renderList();
+}
+
+// ── Stats ─────────────────────────────────────────────────────────────────────
+function updateStats() {
+  document.getElementById("stat-total").textContent = prospects.length;
+  document.getElementById("stat-mailed").textContent = prospects.filter(p=>p.mailSent).length;
+  document.getElementById("csv-btn").style.display = prospects.length ? "block" : "none";
+}
+
+// ── List ──────────────────────────────────────────────────────────────────────
+function renderList() {
+  const q = document.getElementById("search-inp").value.toLowerCase();
+  const filtered = prospects.filter(p =>
+    p.ownerName.toLowerCase().includes(q) ||
+    (p.cabinCity||"").toLowerCase().includes(q) ||
+    (p.cabinAddress||"").toLowerCase().includes(q) ||
+    (p.tags||[]).some(t=>t.toLowerCase().includes(q))
+  );
+  const c = document.getElementById("list-container");
+  if (filtered.length === 0) {
+    c.innerHTML = `<div class="empty">
+      <svg width="54" height="54" viewBox="0 0 54 54" style="opacity:.12" id="star-empty"></svg>
+      <div class="empty-head">No prospects yet</div>
+      <div class="empty-sub">Log cabin owners from Acres to start your outreach list.</div>
+    </div>`;
+    drawStar("star-empty", 54);
+    return;
+  }
+  c.innerHTML = `<div class="list">${filtered.map(p => {
+    const idx = prospects.indexOf(p);
+    const cabin = [p.cabinAddress,p.cabinCity,p.cabinState].filter(Boolean).join(", ");
+    const pills = (p.services||[]).map(s=>`<span class="pill">${s}</span>`).join("");
+    const tags = (p.tags||[]).map(t=>`<span class="tag-pill">📍 ${t}</span>`).join("");
+    return `<div class="card" onclick="openEdit(${idx})">
+      <div class="card-top">
+        <div class="card-name">${p.ownerName}${p.ownerName2?` <span class="card-name2">& ${p.ownerName2}</span>`:""}</div>
+        ${p.mailSent?`<span class="badge">✉ MAILED</span>`:""}
+      </div>
+      ${cabin?`<div class="card-cabin">◈ ${cabin}</div>`:""}
+      ${pills?`<div class="pills">${pills}</div>`:""}
+      ${tags?`<div class="pills">${tags}</div>`:""}
+    </div>`;
+  }).join("")}</div>`;
+}
+
+// ── Form ──────────────────────────────────────────────────────────────────────
+function openAdd() {
+  editIdx = null; formTags = []; formMailed = false; formServices = [];
+  document.getElementById("form-title").textContent = "NEW PROSPECT";
+  document.getElementById("del-btn").classList.add("hidden");
+  clearForm();
+  showView("form");
+}
+
+function openEdit(idx) {
+  editIdx = idx;
+  const p = prospects[idx];
+  formTags = [...(p.tags||[])];
+  formMailed = p.mailSent||false;
+  formServices = [...(p.services||[])];
+  document.getElementById("form-title").textContent = "EDIT PROSPECT";
+  document.getElementById("del-btn").classList.remove("hidden");
+  document.getElementById("f-name").value = p.ownerName||"";
+  document.getElementById("f-name2").value = p.ownerName2||"";
+  document.getElementById("f-phone").value = p.ownerPhone||"";
+  document.getElementById("f-email").value = p.ownerEmail||"";
+  document.getElementById("f-cabin-addr").value = p.cabinAddress||"";
+  document.getElementById("f-cabin-city").value = p.cabinCity||"";
+  document.getElementById("f-cabin-state").value = p.cabinState||"UT";
+  document.getElementById("f-cabin-zip").value = p.cabinZip||"";
+  document.getElementById("f-home-addr").value = p.homeAddress||"";
+  document.getElementById("f-home-city").value = p.homeCity||"";
+  document.getElementById("f-home-state").value = p.homeState||"UT";
+  document.getElementById("f-home-zip").value = p.homeZip||"";
+  document.getElementById("f-notes").value = p.notes||"";
+  renderSvcGrid(); renderTagChips(); renderMailChk(); renderExistingTags();
+  showView("form");
+}
+
+function clearForm() {
+  ["f-name","f-name2","f-phone","f-email","f-cabin-addr","f-cabin-city","f-cabin-zip","f-home-addr","f-home-city","f-home-zip","f-notes","tag-input"].forEach(id => document.getElementById(id).value="");
+  document.getElementById("f-cabin-state").value = "UT";
+  document.getElementById("f-home-state").value = "UT";
+  renderSvcGrid(); renderTagChips(); renderMailChk(); renderExistingTags();
+}
+
+function closeForm() { showView("list"); }
+
+function showView(v) {
+  document.getElementById("view-list").classList.toggle("hidden", v!=="list");
+  document.getElementById("view-form").classList.toggle("hidden", v!=="form");
+  if (v==="list") renderList();
+  window.scrollTo(0,0);
+}
+
+function toggleSvc(el) {
+  const s = el.dataset.svc;
+  if (formServices.includes(s)) formServices = formServices.filter(x=>x!==s);
+  else formServices.push(s);
+  renderSvcGrid();
+}
+function renderSvcGrid() {
+  document.querySelectorAll(".svc-btn").forEach(el => {
+    el.classList.toggle("on", formServices.includes(el.dataset.svc));
+  });
+}
+
+function addTag() {
+  const inp = document.getElementById("tag-input");
+  const t = inp.value.trim();
+  if (!t || formTags.includes(t)) return;
+  formTags.push(t); inp.value = "";
+  renderTagChips(); renderExistingTags();
+}
+function removeTag(t) {
+  formTags = formTags.filter(x=>x!==t);
+  renderTagChips(); renderExistingTags();
+}
+function renderTagChips() {
+  document.getElementById("tag-chips").innerHTML = formTags.map(t=>
+    `<span class="tag-chip">${t}<span class="tx" onclick="removeTag('${t.replace(/'/g,"\\'")}')">×</span></span>`
+  ).join("");
+}
+function renderExistingTags() {
+  const all = [...new Set(prospects.flatMap(p=>p.tags||[]))].sort().filter(t=>!formTags.includes(t));
+  const c = document.getElementById("existing-tags");
+  if (!all.length) { c.innerHTML=""; return; }
+  c.innerHTML = `<span class="existing-lbl">Existing:</span>${all.map(t=>
+    `<span class="tag-sugg" onclick="addExistingTag('${t.replace(/'/g,"\\'")}'')">${t}</span>`
+  ).join("")}`;
+}
+function addExistingTag(t) {
+  if (!formTags.includes(t)) { formTags.push(t); renderTagChips(); renderExistingTags(); }
+}
+
+function toggleMailed() { formMailed = !formMailed; renderMailChk(); }
+function renderMailChk() {
+  const c = document.getElementById("mail-chk");
+  c.className = "chk" + (formMailed?" on":"");
+  c.textContent = formMailed?"✓":"";
+}
+
+function saveProspect() {
+  const name = document.getElementById("f-name").value.trim();
+  if (!name) return;
+  const p = {
+    id: editIdx!==null ? prospects[editIdx].id : Date.now(),
+    ownerName: name,
+    ownerName2: document.getElementById("f-name2").value.trim(),
+    ownerPhone: document.getElementById("f-phone").value.trim(),
+    ownerEmail: document.getElementById("f-email").value.trim(),
+    cabinAddress: document.getElementById("f-cabin-addr").value.trim(),
+    cabinCity: document.getElementById("f-cabin-city").value.trim(),
+    cabinState: document.getElementById("f-cabin-state").value,
+    cabinZip: document.getElementById("f-cabin-zip").value.trim(),
+    homeAddress: document.getElementById("f-home-addr").value.trim(),
+    homeCity: document.getElementById("f-home-city").value.trim(),
+    homeState: document.getElementById("f-home-state").value,
+    homeZip: document.getElementById("f-home-zip").value.trim(),
+    services: [...formServices],
+    tags: [...formTags],
+    mailSent: formMailed,
+    notes: document.getElementById("f-notes").value.trim()
+  };
+  if (editIdx !== null) prospects[editIdx] = p;
+  else prospects.push(p);
+  flash("Saved");
+  persist();
+  closeForm();
+}
+
+// ── Delete ────────────────────────────────────────────────────────────────────
+function confirmDelete() {
+  document.getElementById("del-name").textContent = prospects[editIdx]?.ownerName;
+  document.getElementById("del-modal").classList.remove("hidden");
+}
+function closeDeleteModal() { document.getElementById("del-modal").classList.add("hidden"); }
+function doDelete() {
+  prospects.splice(editIdx, 1);
+  closeDeleteModal(); closeForm();
+  flash("Removed"); persist();
+}
+
+// ── CSV ───────────────────────────────────────────────────────────────────────
+function exportCSV() {
+  const nl = "\n", esc = v => `"${String(v||"").split('"').join('""')}"`;
+  const h = ["Owner","Second Owner","Phone","Email","Cabin Address","Cabin City","Cabin State","Cabin ZIP","Home Address","Home City","Home State","Home ZIP","Services","Tags","Mailed","Notes"];
+  const rows = prospects.map(p=>[
+    p.ownerName,p.ownerName2||"",p.ownerPhone||"",p.ownerEmail||"",
+    p.cabinAddress||"",p.cabinCity||"",p.cabinState||"",p.cabinZip||"",
+    p.homeAddress||"",p.homeCity||"",p.homeState||"",p.homeZip||"",
+    (p.services||[]).join("; "),(p.tags||[]).join("; "),
+    p.mailSent?"Yes":"No",(p.notes||"").split(nl).join(" ")
+  ].map(esc));
+  const csv=[h.join(","),...rows.map(r=>r.join(","))].join(nl);
+  const a=document.createElement("a");
+  a.href="data:text/csv;charset=utf-8,"+encodeURIComponent(csv);
+  a.download="sirius-cabin-prospects.csv"; a.click();
+}
+</script>
+</body>
+</html>
